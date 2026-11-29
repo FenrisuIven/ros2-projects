@@ -1,0 +1,23 @@
+# colcon build output
+build/
+install/
+log/
+
+# clangd index cache
+.cache/
+
+# Python bytecode (from launch files, ros2 tools, etc.)
+__pycache__/
+*.pyc
+
+# Editor and OS junk
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Recorded data from ros2 bag (can be huge)
+*.db3
+*.mcap
+rosbag2_*/
