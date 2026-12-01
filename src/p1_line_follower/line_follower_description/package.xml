@@ -3,7 +3,7 @@
 <package format="3">
   <name>line_follower_description</name>
   <version>0.0.0</version>
-  <description>The description of a robot for the first pet-project with ROS2</description>
+  <description>URDF model and RViz visualization for a differential-drive line-following robot</description>
   <maintainer email="mostova.alona.m@gmail.com">FenrisuIven</maintainer>
   <license>Apache-2.0</license>
 
