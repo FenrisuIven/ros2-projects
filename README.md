@@ -39,7 +39,7 @@ The robot is described in URDF/Xacro: two rear drive wheels, a front caster and 
 
 **Status:**
 - [x] Robot model (URDF/Xacro)
-- [ ] Visualization in RViz
+- [x] Visualization in RViz
 - [ ] Gazebo simulation with drive plugin and camera
 - [ ] Line track world
 - [ ] Vision node (line detection)
