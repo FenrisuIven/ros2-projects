@@ -3,27 +3,50 @@
   <xacro:property name="body_length" value="0.6" />
   <xacro:property name="body_width" value="0.4" />
   <xacro:property name="body_height" value="0.2" />
+  <xacro:property name="body_z_offset" value="0.08"/>
+  <xacro:property name="body_z" value="${body_height / 2 - body_z_offset}"/>
 
   <xacro:property name="chassis_width" value="0.5"/>
   <xacro:property name="chassis_height" value="0.05"/>
   <xacro:property name="chassis_length" value="${chassis_height}"/>
 
-  <xacro:property name="wheel_radius" value="0.1"/>
-  <xacro:property name="wheel_length" value="0.1"/>
+  <xacro:property name="wheel_radius" value="0.15"/>
+  <xacro:property name="wheel_length" value="0.08"/>
   <xacro:property name="wheel_rotate" value="${pi/2} 0 0"/>
-  <xacro:property name="wheel_gap" value="0.02"/>
+  <xacro:property name="wheel_gap" value="0.01"/>
 
-  <xacro:property name="caster_radius" value="${wheel_radius}"/>
+  <xacro:property name="caster_radius" value="0.1"/>
   <xacro:property name="caster_offset" value="0.15"/>
+  <xacro:property name="caster_z" value="${caster_radius - wheel_radius}"/>
 
   <xacro:property name="camera_height" value="0.1"/>
   <xacro:property name="camera_size" value="${camera_height} ${camera_height} ${camera_height}"/>
 
-  <xacro:property name="camera_z" value="${(body_height/2)+ camera_height/2}"/>
+  <xacro:property name="camera_z" value="${body_height/2 + camera_height/2}"/>
   <xacro:property name="camera_lookahead" value="0.2"/>
 
-  <xacro:property name="camera_rotation" value="${atan((wheel_radius + body_height/2 + camera_z) / camera_lookahead)}"/>
+  <xacro:property name="camera_rotation" value="${atan((wheel_radius + body_z + camera_z) / camera_lookahead)}"/>
   
+  <xacro:macro name="wheel" params="prefix radius:=${wheel_radius} length:=${wheel_length} reverse:=false">
+    <xacro:property name="side" value="${-1 if reverse else 1}"/>
+    <link name="${prefix}_wheel">
+      <visual>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <origin  rpy="${wheel_rotate}"/>
+        <material name="black"/>
+      </visual>
+    </link>
+
+    <joint name="chassis_to_${prefix}_wheel" type="continuous">
+      <parent link="chassis"/>
+      <child link="${prefix}_wheel"/>
+      <origin xyz="0 ${side * (chassis_width / 2 + wheel_gap)} 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
   <material name="black">
     <color rgba="0.3 0.2 0.2 1"/>
   </material>
@@ -43,26 +66,6 @@
       <geometry>
         <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
       </geometry>
-    </visual>
-  </link>
-
-  <link name="right_wheel">
-    <visual>
-      <geometry>
-        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
-      </geometry>
-      <origin  rpy="${wheel_rotate}"/>
-      <material name="black"/>
-    </visual>
-  </link>
-
-  <link name="left_wheel">
-    <visual>
-      <geometry>
-        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
-      </geometry>
-      <origin  rpy="${wheel_rotate}"/>
-      <material name="black"/>
     </visual>
   </link>
 
@@ -93,7 +96,7 @@
   <joint name="base_to_body" type="fixed">
     <parent link="base_link"/>
     <child link="body"/>
-    <origin xyz="${body_length / 2} 0 ${body_height / 2}" />
+    <origin xyz="${body_length / 2} 0 ${body_z}" />
   </joint>
 
   <joint name="body_to_camera" type="fixed">
@@ -107,25 +110,14 @@
     <child link="chassis"/>
     <origin xyz="0 0 0"/>
   </joint>
-  
-  <joint name="chassis_to_r_wheel" type="continuous">
-    <parent link="chassis"/>
-    <child link="right_wheel"/>
-    <origin xyz="0 ${(-chassis_width / 2) - wheel_gap} 0"/>
-    <axis xyz="0 1 0"/>
-  </joint>
-
-  <joint name="chassis_to_l_wheel" type="continuous">
-    <parent link="chassis"/>
-    <child link="left_wheel"/>
-    <origin xyz="0 ${(chassis_width / 2) + wheel_gap} 0"/>
-    <axis xyz="0 1 0"/>
-  </joint>
 
   <joint name="base_to_caster" type="fixed">
     <parent link="base_link"/>
     <child link="caster_ball"/>
-    <origin xyz="${body_length - caster_offset} 0 0"/>
+    <origin xyz="${body_length - caster_offset} 0 ${caster_z}"/>
   </joint>
+
+  <xacro:wheel prefix="left"/>
+  <xacro:wheel prefix="right" reverse="true"/>
 
 </robot>
