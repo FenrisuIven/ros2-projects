@@ -1,6 +1,14 @@
-# ROS2 Projects
+# ROS 2 Robotics Projects
 
-A series of ROS2 projects of increasing difficulty, built in simulation (Gazebo) to learn robotics software.
+**A series of ROS 2 robotics projects, each harder than the last: camera line following, lidar navigation, SLAM and autonomous drones. They are being built in C++ and tested in Gazebo simulation.**
+
+![ROS 2](https://img.shields.io/badge/ROS_2_Jazzy-22314E?logo=ros&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?logo=cplusplus&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+![Gazebo](https://img.shields.io/badge/Gazebo_Harmonic-F58113)
+![Ubuntu](https://img.shields.io/badge/Ubuntu_24.04-E95420?logo=ubuntu&logoColor=white)
+
+**What the series covers:** robot modelling (URDF/Xacro, TF), physics simulation, computer vision (OpenCV), control theory (PID), SLAM and Nav2 navigation, PX4 drone autopilot.
 
 ## Projects
 
@@ -45,3 +53,8 @@ The robot is described in URDF/Xacro: two rear drive wheels, a front caster and 
 - [ ] Vision node (line detection)
 - [ ] PID controller node
 - [ ] Demo GIF
+
+## Author
+
+**[Alona Mostova](https://github.com/FenrisuIven)**, Full-Stack Web Developer
+[linkedin.com/in/alona-mostova](https://linkedin.com/in/alona-mostova)
