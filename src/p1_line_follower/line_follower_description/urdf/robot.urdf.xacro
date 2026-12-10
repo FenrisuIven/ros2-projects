@@ -1,35 +1,48 @@
 <?xml version="1.0"?>
 <robot name="line_follower" xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:property name="body_length" value="0.6" />
-  <xacro:property name="body_width" value="0.4" />
-  <xacro:property name="body_height" value="0.2" />
-  <xacro:property name="body_z_offset" value="0.08"/>
+  <xacro:property name="body_length" value="0.12" />
+  <xacro:property name="body_width" value="0.08" />
+  <xacro:property name="body_height" value="0.05" />
+  <xacro:property name="body_z_offset" value="0.01"/>
   <xacro:property name="body_z" value="${body_height / 2 - body_z_offset}"/>
+  <xacro:property name="body_mass" value="0.4"/>
 
-  <xacro:property name="chassis_width" value="0.5"/>
-  <xacro:property name="chassis_height" value="0.05"/>
+  <xacro:property name="chassis_width" value="0.1"/>
+  <xacro:property name="chassis_height" value="0.01"/>
   <xacro:property name="chassis_length" value="${chassis_height}"/>
 
-  <xacro:property name="wheel_radius" value="0.15"/>
-  <xacro:property name="wheel_length" value="0.08"/>
+  <xacro:property name="wheel_radius" value="0.017"/>
+  <xacro:property name="wheel_length" value="0.0066"/>
   <xacro:property name="wheel_rotate" value="${pi/2} 0 0"/>
-  <xacro:property name="wheel_gap" value="0.01"/>
+  <xacro:property name="wheel_gap" value="0.00"/>
+  <xacro:property name="wheel_mass" value="0.01"/>
 
-  <xacro:property name="caster_radius" value="0.1"/>
-  <xacro:property name="caster_offset" value="0.15"/>
+  <xacro:property name="caster_radius" value="0.008"/>
+  <xacro:property name="caster_offset" value="0.03"/>
   <xacro:property name="caster_z" value="${caster_radius - wheel_radius}"/>
 
-  <xacro:property name="camera_height" value="0.1"/>
+  <xacro:property name="camera_height" value="0.03"/>
   <xacro:property name="camera_size" value="${camera_height} ${camera_height} ${camera_height}"/>
-
   <xacro:property name="camera_z" value="${body_height/2 + camera_height/2}"/>
-  <xacro:property name="camera_lookahead" value="0.2"/>
+  <xacro:property name="camera_lookahead" value="0.08"/>
 
   <xacro:property name="camera_rotation" value="${atan((wheel_radius + body_z + camera_z) / camera_lookahead)}"/>
 
   <xacro:property name="footprint_z" value="${wheel_radius}"/>
   
-  <xacro:macro name="wheel" params="prefix radius:=${wheel_radius} length:=${wheel_length} reverse:=false">
+  <xacro:macro name="cylinder_inertial" params="mass radius length rotation">
+    <xacro:property name="ixx" value="${1/12 * mass * (3 * radius**2 + length**2)}"/>
+    <xacro:property name="iyy" value="${ixx}"/>
+    <xacro:property name="izz" value="${1/2 * mass * radius**2}"/>
+
+    <inertial>
+      <origin rpy="${rotation}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="wheel" params="prefix radius:=${wheel_radius} length:=${wheel_length} mass:=${wheel_mass} reverse:=false">
     <xacro:property name="side" value="${-1 if reverse else 1}"/>
     <link name="${prefix}_wheel">
       <visual>
@@ -39,6 +52,13 @@
         <origin  rpy="${wheel_rotate}"/>
         <material name="black"/>
       </visual>
+      <collision>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <origin rpy="${wheel_rotate}"/>
+      </collision>
+      <xacro:cylinder_inertial mass="${mass}" radius="${radius}" length="${length}" rotation="${wheel_rotate}" />
     </link>
 
     <joint name="chassis_to_${prefix}_wheel" type="continuous">
@@ -63,6 +83,11 @@
         <box size="${body_length} ${body_width} ${body_height}"/>
       </geometry>
     </visual>
+    <collision>
+      <geometry>
+        <box size="${body_length} ${body_width} ${body_height}"/>
+      </geometry>
+    </collision>
   </link>
 
   <link name="chassis">
@@ -71,6 +96,11 @@
         <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
       </geometry>
     </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
   </link>
 
   <link name="caster_ball">
@@ -79,6 +109,11 @@
         <sphere radius="${caster_radius}"/>
       </geometry>
     </visual>
+    <collision>
+      <geometry>
+        <sphere radius="${caster_radius}"/>
+      </geometry>
+    </collision>
   </link>
 
   <link name="camera_link">
@@ -87,6 +122,11 @@
         <box size="${camera_size}"/>
       </geometry>
     </visual>
+    <collision>
+      <geometry>
+        <box size="${camera_size}"/>
+      </geometry>
+    </collision>
   </link>
 
   <link name="camera_optical_link"/>
