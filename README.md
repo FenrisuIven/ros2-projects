@@ -56,5 +56,6 @@ The robot is described in URDF/Xacro: two rear drive wheels, a front caster and 
 
 ## Author
 
-**[Alona Mostova](https://github.com/FenrisuIven)**, Full-Stack Web Developer
-[linkedin.com/in/alona-mostova](https://linkedin.com/in/alona-mostova)
+**[Alona Mostova](https://github.com/FenrisuIven)**, Software Engineer
+
+[linkedin.com/in/alona-mostova](https://www.linkedin.com/in/alona-mostova/)
