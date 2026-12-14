@@ -2,7 +2,7 @@
 <robot name="line_follower" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="body_length" value="0.12" />
   <xacro:property name="body_width" value="0.08" />
-  <xacro:property name="body_height" value="0.05" />
+  <xacro:property name="body_height" value="0.03" />
   <xacro:property name="body_z_offset" value="0.01"/>
   <xacro:property name="body_z" value="${body_height / 2 - body_z_offset}"/>
   <xacro:property name="body_mass" value="0.4"/>
@@ -10,6 +10,7 @@
   <xacro:property name="chassis_width" value="0.1"/>
   <xacro:property name="chassis_height" value="0.01"/>
   <xacro:property name="chassis_length" value="${chassis_height}"/>
+  <xacro:property name="chassis_mass" value="0.05"/>
 
   <xacro:property name="wheel_radius" value="0.017"/>
   <xacro:property name="wheel_length" value="0.0066"/>
@@ -20,17 +21,19 @@
   <xacro:property name="caster_radius" value="0.008"/>
   <xacro:property name="caster_offset" value="0.03"/>
   <xacro:property name="caster_z" value="${caster_radius - wheel_radius}"/>
+  <xacro:property name="caster_mass" value="0.01"/>
 
-  <xacro:property name="camera_height" value="0.03"/>
+  <xacro:property name="camera_height" value="0.02"/>
   <xacro:property name="camera_size" value="${camera_height} ${camera_height} ${camera_height}"/>
   <xacro:property name="camera_z" value="${body_height/2 + camera_height/2}"/>
   <xacro:property name="camera_lookahead" value="0.08"/>
+  <xacro:property name="camera_mass" value="0.02"/>
 
   <xacro:property name="camera_rotation" value="${atan((wheel_radius + body_z + camera_z) / camera_lookahead)}"/>
 
   <xacro:property name="footprint_z" value="${wheel_radius}"/>
   
-  <xacro:macro name="cylinder_inertial" params="mass radius length rotation">
+  <xacro:macro name="cylinder_inertial" params="mass radius length rotation:='0 0 0'">
     <xacro:property name="ixx" value="${1/12 * mass * (3 * radius**2 + length**2)}"/>
     <xacro:property name="iyy" value="${ixx}"/>
     <xacro:property name="izz" value="${1/2 * mass * radius**2}"/>
@@ -39,6 +42,28 @@
       <origin rpy="${rotation}"/>
       <mass value="${mass}"/>
       <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertial" params="mass height width length rotation:='0 0 0'">
+    <xacro:property name="ixx" value="${1/12 * mass * (width**2 + height**2)}"/>
+    <xacro:property name="iyy" value="${1/12 * mass * (length**2 + height**2)}"/>
+    <xacro:property name="izz" value="${1/12 * mass * (width**2 + length**2)}"/>
+
+    <inertial>
+      <origin rpy="${rotation}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertial" params="mass radius rotation:='0 0 0'">
+    <xacro:property name="I" value="${2/5 * (mass * radius**2)}"/>
+
+    <inertial>
+      <origin rpy="${rotation}"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${I}" ixy="0" ixz="0" iyy="${I}" iyz="0" izz="${I}"/>
     </inertial>
   </xacro:macro>
 
@@ -88,6 +113,7 @@
         <box size="${body_length} ${body_width} ${body_height}"/>
       </geometry>
     </collision>
+    <xacro:box_inertial mass="${body_mass}" height="${body_height}" length="${body_length}" width="${body_width}" />
   </link>
 
   <link name="chassis">
@@ -101,6 +127,7 @@
         <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
       </geometry>
     </collision>
+    <xacro:box_inertial mass="${chassis_mass}" height="${chassis_height}" length="${chassis_length}" width="${chassis_width}" />
   </link>
 
   <link name="caster_ball">
@@ -114,6 +141,7 @@
         <sphere radius="${caster_radius}"/>
       </geometry>
     </collision>
+    <xacro:sphere_inertial mass="${caster_mass}" radius="${caster_radius}" />
   </link>
 
   <link name="camera_link">
@@ -127,6 +155,8 @@
         <box size="${camera_size}"/>
       </geometry>
     </collision>
+    
+    <xacro:box_inertial mass="${camera_mass}" height="${camera_height}" length="${camera_height}" width="${camera_height}" />
   </link>
 
   <link name="camera_optical_link"/>
