@@ -200,4 +200,19 @@
   <xacro:wheel prefix="left"/>
   <xacro:wheel prefix="right" reverse="true"/>
 
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>chassis_to_left_wheel</left_joint>
+      <right_joint>chassis_to_right_wheel</right_joint>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <wheel_separation>${chassis_width + 2 * wheel_gap}</wheel_separation>
+      <topic>cmd_vel</topic>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="caster_ball">
+    <mu1>0</mu1>
+    <mu2>0</mu2>
+  </gazebo>
+
 </robot>
